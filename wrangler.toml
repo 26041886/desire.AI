@@ -1,0 +1,20 @@
+name = "desire-ai"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+
+[vars]
+GEMINI_MODEL = "gemini-3.8-flash"
+ENABLE_SEARCH = "false"   # set "true" once billing allows Search grounding
+
+[[d1_databases]]
+binding = "DB"
+database_name = "desire"
+database_id = "PASTE_ID_HERE"
+
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
