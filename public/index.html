@@ -76,8 +76,13 @@ async function send(text){
     const msgs=c.msgs.map((m,i)=>i===c.msgs.length-1?{role:m.role,text:context+m.text}:m);
     const local=localAnswer(text,$("grade").value);
     let d=local&&{text:local};
-    if(!d)try{d=await api("/api/chat",{messages:msgs})}catch(e){d={text:"I don't have that one yet. Open the menu, pick a subject and tap a topic."}}
-    c.msgs.push({role:"model",text:d.text});
+    if(!d)try{
+  d=await api("/api/chat",{messages:msgs})
+}catch(e){
+  console.error("Desire AI API error:", e);
+  d={text:"Connection error: "+e.message};
+}
+   c.msgs.push({role:"model",text:d.text});
     wait.replaceWith(answer(d.text,d));bottom();
     say(d.text,voice?listen:null);
     chats=chats.slice(0,20);save("chats",chats);
