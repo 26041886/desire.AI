@@ -30,13 +30,29 @@ const words = s => [...new Set(s.toLowerCase().replace(/^\[[^\]]*\]\s*/, "").mat
 const nums = a => a.filter(w => /[0-9²³]/.test(w)).sort().join();
 function findStored(ask, rows) {
   const a = words(ask);
-  let best = null, top = 0.6;
+  let best = null;
+  let top = 0.6;
+
   for (const r of rows) {
-    const b = words(r.question), same = a.filter(w => b.includes(w)).length;
+    if (!r.question || !r.answer) continue;
+
+    const b = words(r.question);
+    const same = a.filter(w => b.includes(w)).length;
     const score = same / (a.length + b.length - same || 1);
-    if (score >= top && nums(a) === nums(b)) { best = r; top = score; }
+
+    if (score >= top && nums(a) === nums(b)) {
+      best = r;
+      top = score;
+    }
   }
-  return best && `${best.answer}${best.working ? "\n\n" + best.working : ""}\n\n*From the database. ${best.verified ? "Verified." : "Not yet checked against DBE material."}*`;
+
+  if (!best) return null;
+
+  return `${best.answer}${
+    best.working ? "\n\n" + best.working : ""
+  }\n\n*From the database. ${
+    best.verified ? "Verified." : "Not yet checked against DBE material."
+  }*`;
 }
 // match-end
 
