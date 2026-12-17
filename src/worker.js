@@ -104,16 +104,43 @@ export default {
         contents: history
       };
       if (env.ENABLE_SEARCH === "true") payload.tools = [{ google_search: {} }];
+let res;
 
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${env.GEMINI_MODEL}:generateContent`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) {
-        console.error(res.status, await res.text());
-        return json({ error: res.status === 429 ? "The free limit is used up for now. Try later." : "The AI service failed. Try again." }, 502);
-      }
+for (let attempt = 0; attempt < 3; attempt++) {
+  res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${env.GEMINI_MODEL}:generateContent`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": env.GEMINI_API_KEY
+      },
+      body: JSON.stringify(payload)
+    }
+  );
+
+  if (res.ok) break;
+
+  const retryable = [429, 500, 502, 503, 504].includes(res.status);
+
+  if (!retryable || attempt === 2) {
+    const errorDetails = await res.text();
+    console.error("Gemini API error:", res.status, errorDetails);
+
+    return json({
+      error: res.status === 503
+        ? "Gemini is temporarily busy. Please try again shortly."
+        : res.status === 429
+        ? "Gemini usage limit reached. Please try again later."
+        : "Gemini could not answer. Please try again."
+    }, 502);
+  }
+
+  await new Promise(resolve =>
+    setTimeout(resolve, 1000 * (2 ** attempt))
+  );
+}
+    
       const c = (await res.json()).candidates?.[0];
       const text = c?.content?.parts?.filter(p => !p.thought).map(p => p.text || "").join("");
       if (!text) return json({ error: "No answer came back. Try rewording your question." }, 502);
