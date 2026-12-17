@@ -18,3 +18,17 @@ database_id = "32648ccb-1801-4eac-b72e-fa84efe7f529"
 name = "LIMITER"
 namespace_id = "1001"
 simple = { limit = 10, period = 60 }
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1.0
+invocation_logs = true
+persist = true
+
+[observability.traces]
+enabled = false
+head_sampling_rate = 1.0
+persist = true
