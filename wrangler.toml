@@ -12,7 +12,7 @@ ENABLE_SEARCH = "false"   # set "true" once billing allows Search grounding
 [[d1_databases]]
 binding = "DB"
 database_name = "desire"
-database_id = "PASTE_ID_HERE"
+database_id = "32648ccb-1801-4eac-b72e-fa84efe7f529"
 
 [[ratelimits]]
 name = "LIMITER"
