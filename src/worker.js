@@ -107,7 +107,11 @@ export default {
 let res;
 
 for (let attempt = 0; attempt < 3; attempt++) {
+ const attemptStartedAt = Date.now();
+
+  console.log("Gemini attempt started:", attempt + 1);
   res = await fetch(
+    
     `https://generativelanguage.googleapis.com/v1beta/models/${env.GEMINI_MODEL}:generateContent`,
     {
       method: "POST",
@@ -118,7 +122,16 @@ for (let attempt = 0; attempt < 3; attempt++) {
       body: JSON.stringify(payload)
     }
   );
-
+  
+console.log(
+      "Gemini attempt finished:",
+      attempt + 1,
+      "Status:",
+      res.status,
+      "Duration:",
+      Date.now() - attemptStartedAt,
+      "ms"
+    );
   if (res.ok) break;
 
   const retryable = [429, 500, 502, 503, 504].includes(res.status);
